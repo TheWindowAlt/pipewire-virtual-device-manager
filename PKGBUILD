@@ -6,7 +6,8 @@
 #     makepkg -si
 #
 # The version is derived from git when available (a vX.Y.Z tag, else
-# r<commit count>.<short hash>), and from pvdm/version.py otherwise.
+# r<commit count>.<short hash>); without git the static pkgver below is
+# kept.
 # For a strictly checksummed release build from a tag archive, use
 # packaging/PKGBUILD-release instead.
 
@@ -46,10 +47,8 @@ pkgver() {
                 "$(git rev-parse --short HEAD)"
         fi
     else
-        # No git: take the version from the source, dropping the "-Source"
-        # suffix development trees carry
-        sed -n 's/^relVersion *= *"\([^"]*\)".*/\1/p' pvdm/version.py \
-            | sed 's/-Source$//'
+        # No git: keep the static pkgver written in this file
+        sed -n 's/^pkgver=//p' "$startdir/PKGBUILD"
     fi
 }
 

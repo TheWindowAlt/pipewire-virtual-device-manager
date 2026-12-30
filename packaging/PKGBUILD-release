@@ -4,7 +4,8 @@
 # commit), this one builds a clean, fixed version from the tagged release
 # archive on GitHub. Cut a release like this:
 #
-#   1. Bump pvdm/version.py (drop "-Source", set isRelease = True) and commit
+#   1. Set pkgver= below to the new version (the version lives in the tag
+#      and this file — the app itself carries none)
 #   2. Tag and push:           git tag v$pkgver && git push --tags
 #   3. Fill in the checksum:   updpkgsums
 #   4. Build the package:      makepkg -s

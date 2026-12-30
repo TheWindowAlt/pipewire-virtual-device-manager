@@ -2,8 +2,9 @@
 
 ## Arch Linux
 
-1. Set the version in `pvdm/version.py` (`relVersion = "X.Y.Z"`,
-   `isRelease = True`) and commit.
+1. Set the version in `packaging/PKGBUILD-release` (`pkgver = "X.Y.Z"`)
+   and commit — the version lives in the tag and the PKGBUILD, the app
+   itself carries none.
 2. Tag and push:
 
    ```sh
@@ -15,7 +16,6 @@
    ```sh
    mkdir release && cd release
    cp ../packaging/PKGBUILD-release PKGBUILD
-   sed -i 's/^pkgver=.*/pkgver=X.Y.Z/' PKGBUILD
    updpkgsums
    makepkg -s
    ```
