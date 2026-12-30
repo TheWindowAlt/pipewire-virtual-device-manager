@@ -72,9 +72,6 @@ class PipeWireManager(QMainWindow):
                 if info["sink_name"] in self._loaded_names:
                     pipewire.restart_device_service(info["sink_name"])
 
-        # Release any sample rate forced by an older version's watchdog
-        pipewire.clear_graph_rate()
-
         # Keep the sample-rate overrides in sync with the routing and toggles
         self._sync_rate_rules()
 

@@ -881,34 +881,6 @@ def apply_unload(info):
     return True
 
 
-METADATA_ARGS = ["pw-metadata", "-n", "settings", "0"]
-
-
-def force_graph_rate(rate):
-    """Force the PipeWire graph sample rate (0 releases the force)."""
-    try:
-        result = subprocess.run(
-            METADATA_ARGS + ["clock.force-rate", str(int(rate))],
-            capture_output=True, text=True, timeout=10,
-        )
-    except Exception as e:
-        logger.error(f"Failed to set the graph rate: {e}")
-        return False
-    if result.returncode != 0:
-        logger.error(f"Failed to set the graph rate: {result.stderr.strip()}")
-        return False
-    if int(rate):
-        logger.info(f"Graph sample rate forced to {int(rate)} Hz.")
-    else:
-        logger.info("Graph sample rate force released.")
-    return True
-
-
-def clear_graph_rate():
-    """Release the forced graph sample rate."""
-    return force_graph_rate(0)
-
-
 def _node_id(node_name):
     """The PipeWire node id for ``node_name``, or None."""
     try:
