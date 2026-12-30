@@ -3,8 +3,7 @@
 ## Arch Linux
 
 1. Set the version in `packaging/PKGBUILD-release` (`pkgver = "X.Y.Z"`)
-   and commit — the version lives in the tag and the PKGBUILD, the app
-   itself carries none.
+   and commit — the version lives in the tag and the PKGBUILD.
 2. Tag and push:
 
    ```sh
