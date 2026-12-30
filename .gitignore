@@ -6,3 +6,8 @@ devices.json
 .kdev4/
 *.kdev4
 dist/
+
+# makepkg artifacts
+pkg/
+src/
+*.pkg.tar.*

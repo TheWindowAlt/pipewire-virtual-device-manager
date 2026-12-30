@@ -1,11 +1,16 @@
-# PKGBUILD for PipeWire Virtual Device Manager (builds the latest commit).
+# PKGBUILD for PipeWire Virtual Device Manager.
 #
-# Pulls the default branch straight from GitHub; the version is derived
-# from the git history by pkgver() (a "vX.Y.Z" tag, when present, is used
-# as the base, otherwise the commit count and hash). Build with:
-#     makepkg -s
+# Builds a package from the source tree it sits in — a git checkout or an
+# extracted release tarball — with no network access. Run it wherever the
+# tree is:
+#     makepkg -si
+#
+# The version is derived from git when available (a vX.Y.Z tag, else
+# r<commit count>.<short hash>), and from pvdm/version.py otherwise.
+# For a strictly checksummed release build from a tag archive, use
+# packaging/PKGBUILD-release instead.
 
-pkgname=pipewire-virtual-device-manager-git
+pkgname=pipewire-virtual-device-manager
 pkgver=0.6.0
 pkgrel=1
 pkgdesc="A basic PyQt6 app for managing virtual PipeWire audio sinks, used to play audio on multiple devices at once."
@@ -24,26 +29,31 @@ optdepends=(
     'lsp-plugins: Linux Studio Plugins filters'
     'calf: Calf Studio Gear filters'
 )
-makedepends=('git')
-provides=('pipewire-virtual-device-manager')
-conflicts=('pipewire-virtual-device-manager')
-source=("git+$url.git")
-sha256sums=('SKIP')
+# The sources are the folder this file sits in; nothing is fetched
+source=()
+sha256sums=()
 
 pkgver() {
-    cd "$srcdir/pipewire-virtual-device-manager"
-    # vX.Y.Z tags become 0.6.0, vX.Y.Z-3-abcd123 becomes 0.6.0.r3.abcd123;
-    # without tags the commit count and short hash are used. The pipe to
-    # sed would swallow git's exit status, so the tag check is explicit
-    if git describe --tags --long >/dev/null 2>&1; then
-        git describe --tags --long | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
+    cd "$startdir"
+    if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+        # vX.Y.Z tags become 0.6.0, vX.Y.Z-3-gabcd123 becomes 0.6.0.r3.abcd123;
+        # without tags the commit count and short hash are used. The pipe to
+        # sed would swallow git's exit status, so the tag check is explicit
+        if git describe --tags --long >/dev/null 2>&1; then
+            git describe --tags --long | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
+        else
+            printf "r%s.%s" "$(git rev-list --count HEAD)" \
+                "$(git rev-parse --short HEAD)"
+        fi
     else
-        printf "r%s.%s" "$(git rev-list --count HEAD)" \
-            "$(git rev-parse --short HEAD)"
+        # No git: take the version from the source, dropping the "-Source"
+        # suffix development trees carry
+        sed -n 's/^relVersion *= *"\([^"]*\)".*/\1/p' pvdm/version.py \
+            | sed 's/-Source$//'
     fi
 }
 
 package() {
-    cd "$srcdir/pipewire-virtual-device-manager"
+    cd "$startdir"
     PVDM_PREFIX=/usr DESTDIR="$pkgdir" sh install.sh
 }

@@ -24,9 +24,18 @@ debug output.
 
 ### Release
 
-Release packages are available for some Linux distributions, and can also be installed using the universal method with the source zip.
+Release packages are available for some Linux distributions, and can also be installed using the universal method with the source archive.
 
 #### Universal
+
+Download the source archive from the release page and extract it, then run:
+
+```sh
+sudo ./install.sh
+```
+
+> [!IMPORTANT]
+> Only tested on Arch Linux
 
 #### Arch Linux
 
@@ -46,39 +55,11 @@ Also adds an application shortcut.
 
 #### Arch Linux
 
-On Arch-based systems, build a package from the included `PKGBUILD` — it
-pulls the latest commit straight from the git repository:
+On Arch-based systems, build and install the package from the included `PKGBUILD`:
 
 ```sh
-mkdir build && cp PKGBUILD build/ && cd build
 makepkg -si
 ```
-
-For tagged releases there is a release PKGBUILD in
-`packaging/PKGBUILD-release` — it builds the fixed version from the
-tagged GitHub archive instead of git HEAD (`updpkgsums` fills in its
-checksum once the tag exists): `makepkg -s` then produces an installable
-`pipewire-virtual-device-manager-<version>-1-any.pkg.tar.zst` for the
-release.
-
-The `PKGBUILD` always fetches from git; to package a tarball instead, point
-its `source=()` at the tarball file. Generating one:
-
-```sh
-git archive --prefix="pipewire-virtual-device-manager-0.6.0/" \
-            --format=tar.gz \
-            -o pipewire-virtual-device-manager-0.6.0.tar.gz HEAD
-```
-
-Installing from a tarball needs no git on the target machine:
-
-```sh
-tar xzf pipewire-virtual-device-manager-0.6.0.tar.gz
-cd pipewire-virtual-device-manager-0.6.0
-sudo ./install.sh
-```
-
-That produces the exact same `/usr` tree as the package.
 
 ## How devices are created
 
