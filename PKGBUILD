@@ -1,17 +1,22 @@
-# PKGBUILD for PipeWire Virtual Device Manager.
+# Release PKGBUILD for PipeWire Virtual Device Manager.
 #
-# Builds a package from the source tree it sits in — a git checkout or an
-# extracted release tarball — with no network access. Run it wherever the
-# tree is:
-#     makepkg -si
+# Builds a package from the local source tree with a fixed version, unlike
+# the PKGBUILD in the repository root (which derives the version from git).
+# Cut a release like this:
 #
-# The version is derived from git when available (an X.Y.Z tag, else
-# r<commit count>.<short hash>); without git the static pkgver below is
-# kept.
-# For a fixed-version release build, use packaging/PKGBUILD-release instead.
+#   1. Set pkgver= below to the new version and commit
+#   2. Tag and push:           git tag $pkgver && git push --tags
+#   3. Build from the tree at the tag:
+#      git checkout $pkgver   (or extract the tag archive), then
+#      cp packaging/PKGBUILD-release PKGBUILD && makepkg -s
+#      and switch back to main afterwards
+#   4. Attach the resulting .pkg.tar.zst to the GitHub release
+#
+# No sources are fetched: build the tree you are in, so make sure it is the
+# tag you mean (no stray working-tree changes).
 
 pkgname=pipewire-virtual-device-manager
-pkgver=r24.c686313
+pkgver=0.6.0
 pkgrel=1
 pkgdesc="A basic PySide6 app for managing virtual PipeWire audio sinks, used to play audio on multiple devices at once."
 arch=('any')
@@ -32,24 +37,6 @@ optdepends=(
 # The sources are the folder this file sits in; nothing is fetched
 source=()
 sha256sums=()
-
-pkgver() {
-    cd "$startdir"
-    if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-        # X.Y.Z tags become 0.6.0, X.Y.Z-3-gabcd123 becomes 0.6.0.r3.abcd123;
-        # without tags the commit count and short hash are used. The pipe to
-        # sed would swallow git's exit status, so the tag check is explicit
-        if git describe --tags --long >/dev/null 2>&1; then
-            git describe --tags --long | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
-        else
-            printf "r%s.%s" "$(git rev-list --count HEAD)" \
-                "$(git rev-parse --short HEAD)"
-        fi
-    else
-        # No git: keep the static pkgver written in this file
-        sed -n 's/^pkgver=//p' "$startdir/PKGBUILD"
-    fi
-}
 
 package() {
     cd "$startdir"
