@@ -16,7 +16,8 @@
    git checkout X.Y.Z
    cp packaging/PKGBUILD-release PKGBUILD
    makepkg -s
-   git checkout main
+   git checkout -- PKGBUILD    # restore the repo's own PKGBUILD,
+   git checkout main           # or the switch back is refused
    ```
 
 4. Attach the resulting `pipewire-virtual-device-manager-X.Y.Z-1-any.pkg.tar.zst`

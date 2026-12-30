@@ -9,7 +9,8 @@
 #   3. Build from the tree at the tag:
 #      git checkout $pkgver   (or extract the tag archive), then
 #      cp packaging/PKGBUILD-release PKGBUILD && makepkg -s
-#      and switch back to main afterwards
+#      git checkout -- PKGBUILD  (restore the repo's own PKGBUILD, or the
+#      switch back to main is refused) and switch back to main afterwards
 #   4. Attach the resulting .pkg.tar.zst to the GitHub release
 #
 # No sources are fetched: build the tree you are in, so make sure it is the
