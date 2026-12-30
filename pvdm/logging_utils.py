@@ -45,4 +45,6 @@ def print_formatted(text, level="info"):
     color = _COLOR_MAP.get(level, _Colors.MAGENTA)  # Uses magenta as a fallback
     label = f"[{level.upper()}]"
 
-    print(f"{color}    {label:<12} {text}{_Colors.RESET}")
+    # flush=True: when stdout is a pipe (KDevelop's output pane, a journal,
+    # tee) Python block-buffers and the logs would only appear on exit
+    print(f"{color}    {label:<12} {text}{_Colors.RESET}", flush=True)
