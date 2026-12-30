@@ -1,20 +1,9 @@
+#!/usr/bin/env python3
+"""Launcher for PipeWire Virtual Device Manager."""
+
 import sys
-from PyQt5 import QtWidgets
-import mainwindow
 
-class MainWindow(QtWidgets.QMainWindow):
-    def __init__(self):
-        super(MainWindow, self).__init__()
-        self.ui = mainwindow.Ui_MainWindow()
-        self.ui.setupUi(self)
-        self.ui.pushButton.clicked.connect(self.advanceSlider)
+from pvdm.app import main
 
-    def advanceSlider(self):
-        self.ui.progressBar.setValue(self.ui.progressBar.value() + 1)
-
-app = QtWidgets.QApplication(sys.argv)
-
-my_mainWindow = MainWindow()
-my_mainWindow.show()
-
-sys.exit(app.exec_())
+if __name__ == "__main__":
+    sys.exit(main())

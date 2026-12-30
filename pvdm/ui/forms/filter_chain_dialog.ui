@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>FilterChainDialog</class>
+ <widget class="QDialog" name="FilterChainDialog">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>720</width>
+    <height>520</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Filter Chains</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <widget class="QLabel" name="device_label">
+     <property name="text">
+      <string>Device</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="mainLayout">
+     <item>
+      <widget class="QGroupBox" name="slaves_group">
+       <property name="title">
+        <string>Devices</string>
+       </property>
+       <layout class="QVBoxLayout" name="slavesLayout">
+        <item>
+         <widget class="QListWidget" name="slaves_list">
+          <property name="toolTip">
+           <string>The device's outputs; each has its own chain</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <layout class="QVBoxLayout" name="chainLayout">
+       <item>
+        <widget class="QLabel" name="chain_label">
+         <property name="text">
+          <string>Filter chain</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QListWidget" name="nodes_list">
+         <property name="toolTip">
+          <string>The filters applied to the selected device, in order</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="nodeButtonsLayout">
+         <item>
+          <widget class="QPushButton" name="add_btn">
+           <property name="toolTip">
+            <string>Add a filter</string>
+           </property>
+           <property name="text">
+            <string>Add</string>
+           </property>
+           <property name="icon">
+            <iconset theme="list-add"/>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="remove_btn">
+           <property name="toolTip">
+            <string>Remove the selected filter</string>
+           </property>
+           <property name="text">
+            <string>Remove</string>
+           </property>
+           <property name="icon">
+            <iconset theme="list-remove"/>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="native_ui_btn">
+           <property name="toolTip">
+            <string>Open the plugin's own UI window</string>
+           </property>
+           <property name="text">
+            <string>Native UI</string>
+           </property>
+           <property name="icon">
+            <iconset theme="preferences-plugin"/>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="nodeButtonSpacer">
+           <property name="orientation">
+            <enum>Qt::Orientation::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>40</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QPushButton" name="up_btn">
+           <property name="toolTip">
+            <string>Move the selected filter up</string>
+           </property>
+           <property name="text">
+            <string>Up</string>
+           </property>
+           <property name="icon">
+            <iconset theme="go-up"/>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="down_btn">
+           <property name="toolTip">
+            <string>Move the selected filter down</string>
+           </property>
+           <property name="text">
+            <string>Down</string>
+           </property>
+           <property name="icon">
+            <iconset theme="go-down"/>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QLabel" name="status_label">
+         <property name="text">
+          <string/>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="params_group">
+         <property name="title">
+          <string>Parameters</string>
+         </property>
+         <layout class="QVBoxLayout" name="paramsLayout">
+          <item>
+           <widget class="QStackedWidget" name="params_stack">
+            <property name="currentIndex">
+             <number>0</number>
+            </property>
+            <widget class="QWidget" name="params_empty_page">
+             <layout class="QVBoxLayout" name="paramsEmptyLayout">
+              <item>
+               <widget class="QLabel" name="params_placeholder">
+                <property name="text">
+                 <string>(select a device and a filter)</string>
+                </property>
+                <property name="alignment">
+                 <set>Qt::AlignmentFlag::AlignCenter</set>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+            <widget class="QWidget" name="params_form_page">
+             <layout class="QVBoxLayout" name="paramsFormLayout">
+              <item>
+               <widget class="QScrollArea" name="params_scroll">
+                <property name="widgetResizable">
+                 <bool>true</bool>
+                </property>
+                <widget class="QWidget" name="params_contents">
+                 <property name="geometry">
+                  <rect>
+                   <x>0</x>
+                   <y>0</y>
+                   <width>320</width>
+                   <height>160</height>
+                  </rect>
+                 </property>
+                 <layout class="QFormLayout" name="params_form"/>
+                </widget>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+      </layout>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QDialogButtonBox" name="button_box">
+     <property name="orientation">
+      <enum>Qt::Orientation::Horizontal</enum>
+     </property>
+     <property name="standardButtons">
+      <set>QDialogButtonBox::StandardButton::Cancel|QDialogButtonBox::StandardButton::Ok</set>
+     </property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

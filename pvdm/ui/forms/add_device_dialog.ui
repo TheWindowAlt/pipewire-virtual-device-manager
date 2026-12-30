@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>AddDeviceDialog</class>
+ <widget class="QDialog" name="AddDeviceDialog">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>560</width>
+    <height>480</height>
+   </rect>
+  </property>
+  <property name="minimumSize">
+   <size>
+    <width>500</width>
+    <height>400</height>
+   </size>
+  </property>
+  <property name="windowTitle">
+   <string>Add New Virtual Device</string>
+  </property>
+  <layout class="QVBoxLayout" name="dialog_layout">
+   <item>
+    <layout class="QFormLayout" name="form_layout">
+     <property name="fieldGrowthPolicy">
+      <enum>QFormLayout::FieldGrowthPolicy::AllNonFixedFieldsGrow</enum>
+     </property>
+     <item row="0" column="0">
+      <widget class="QLabel" name="name_label">
+       <property name="text">
+        <string>Device Name</string>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="1">
+      <widget class="QLineEdit" name="name_input">
+       <property name="placeholderText">
+        <string>The display name of the device.</string>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="0">
+      <widget class="QLabel" name="sink_label">
+       <property name="text">
+        <string>Sink Name</string>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="1">
+      <widget class="QLineEdit" name="sink_input">
+       <property name="placeholderText">
+        <string>The internal name of the device.</string>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="0">
+      <widget class="QLabel" name="desc_label">
+       <property name="text">
+        <string>Description</string>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="1">
+      <widget class="QLineEdit" name="desc_input">
+       <property name="placeholderText">
+        <string>An optional description of the device.</string>
+       </property>
+      </widget>
+     </item>
+     <item row="3" column="0">
+      <widget class="QLabel" name="sinks_label">
+       <property name="text">
+        <string>Available Sinks</string>
+       </property>
+      </widget>
+     </item>
+     <item row="3" column="1">
+      <widget class="QListWidget" name="sinks_list">
+       <property name="selectionMode">
+        <enum>QAbstractItemView::SelectionMode::MultiSelection</enum>
+       </property>
+      </widget>
+     </item>
+     <item row="4" column="0">
+      <widget class="QLabel" name="latency_label">
+       <property name="text">
+        <string>Latency</string>
+       </property>
+      </widget>
+     </item>
+     <item row="4" column="1">
+      <widget class="QCheckBox" name="latency_check">
+       <property name="toolTip">
+        <string>Compensate for devices with different latencies using delay buffers (latency_compensate).</string>
+       </property>
+       <property name="text">
+        <string>Compensate for device latency</string>
+       </property>
+      </widget>
+     </item>
+     <item row="5" column="0">
+      <widget class="QLabel" name="extra_args_label">
+       <property name="text">
+        <string>Extra Args</string>
+       </property>
+      </widget>
+     </item>
+     <item row="5" column="1">
+      <widget class="QLineEdit" name="extra_args_input">
+       <property name="toolTip">
+        <string>Extra module arguments, written as-is into the device declaration, one per line (e.g. audio.rate = 48000)</string>
+       </property>
+       <property name="placeholderText">
+        <string>Extra module arguments, e.g. audio.rate = 48000</string>
+       </property>
+      </widget>
+     </item>
+     <item row="6" column="0">
+      <widget class="QLabel" name="load_method_label">
+       <property name="toolTip">
+        <string>Service: hosted by a systemd user service, applied without restarting PipeWire. Config file: declared in the PipeWire core, applied by restarting the services.</string>
+       </property>
+       <property name="text">
+        <string>Load Method</string>
+       </property>
+      </widget>
+     </item>
+     <item row="6" column="1">
+      <widget class="QCheckBox" name="common_rate_check">
+       <property name="toolTip">
+        <string>Force a common sample rate on all slave devices while this device's sink is your active output; released when you switch away. The highest rate they all support is picked automatically.</string>
+       </property>
+       <property name="text">
+        <string>Force a common sample rate</string>
+       </property>
+      </widget>
+     </item>
+     <item row="7" column="0">
+      <widget class="QLabel" name="load_method_label">
+       <property name="toolTip">
+        <string>Service: hosted by a systemd user service, applied without restarting PipeWire. Config file: declared in the PipeWire core, applied by restarting the services.</string>
+       </property>
+       <property name="text">
+        <string>Load Method</string>
+       </property>
+      </widget>
+     </item>
+     <item row="7" column="1">
+      <widget class="QComboBox" name="load_method_combo">
+       <property name="toolTip">
+        <string>Service: hosted by a systemd user service, applied without restarting PipeWire. Config file: declared in the PipeWire core, applied by restarting the services.</string>
+       </property>
+       <item>
+        <property name="text">
+         <string>Service (default)</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Config file + service restart</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QDialogButtonBox" name="button_box">
+     <property name="standardButtons">
+      <set>QDialogButtonBox::StandardButton::Cancel|QDialogButtonBox::StandardButton::Ok</set>
+     </property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

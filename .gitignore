@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+devices.json
+
+# KDevelop project files
+.kdev4/
+*.kdev4
