@@ -33,6 +33,8 @@ layout the distribution package installs — creating a
 install into a package build root; a `PKGBUILD` is included for
 Arch-style packages.
 
+>Tested on CachyOS
+
 ## How devices are created
 
 Virtual devices use PipeWire's `libpipewire-module-combine-stream` engine.
