@@ -29,9 +29,26 @@ sudo ./install.sh
 Installs to `/usr` by default (`PVDM_PREFIX` overrides it) — the same
 layout the distribution package installs — creating a
 `pipewire-virtual-device-manager` command and an application shortcut.
-`sudo ./install.sh uninstall` removes it again. `DESTDIR` stages the
-install into a package build root; a `PKGBUILD` is included for
-Arch-style packages.
+`sudo ./install.sh uninstall` removes it again.
+
+### Arch Linux
+
+On Arch-based systems, build a package from the included `PKGBUILD` — it
+pulls the latest commit straight from the git repository:
+
+```sh
+mkdir build && cp PKGBUILD build/ && cd build
+makepkg -si
+```
+
+To distribute a source snapshot without git, generate a tarball that can
+be built with `makepkg` the same way:
+
+```sh
+git archive --prefix="pipewire-virtual-device-manager-0.6.0/" \
+            --format=tar.gz \
+            -o pipewire-virtual-device-manager-0.6.0.tar.gz HEAD
+```
 
 >Tested on CachyOS
 
