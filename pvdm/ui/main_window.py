@@ -2,10 +2,9 @@
 
 import time
 
-from PyQt6 import uic
-from PyQt6.QtCore import Qt, QThread, QTimer, pyqtSignal
-from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import (QDialog, QHeaderView, QMainWindow,
+from PySide6.QtCore import Qt, QThread, QTimer, Signal
+from PySide6.QtGui import QIcon
+from PySide6.QtWidgets import (QDialog, QHeaderView, QMainWindow,
                              QMessageBox, QTableWidgetItem)
 
 from .. import pactl, pipewire
@@ -13,7 +12,7 @@ from ..config import CONFIG_FILE, load_devices_config, save_devices_config
 import logging
 
 logger = logging.getLogger("Main Window")
-from . import form_path
+from . import form_path, load_ui
 from .add_device_dialog import AddDeviceDialog
 from .filter_chain_dialog import FilterChainDialog
 
@@ -22,7 +21,7 @@ class DeviceOperation(QThread):
     """Runs a device operation off the UI thread; emits done((ok, message))
     on completion so the main thread can update the interface."""
 
-    done = pyqtSignal(object)
+    done = Signal(object)
 
     def __init__(self, work, parent=None):
         super().__init__(parent)
@@ -41,7 +40,7 @@ class PipeWireManager(QMainWindow):
 
     def __init__(self):
         super().__init__()
-        uic.loadUi(form_path("main_window.ui"), self)
+        load_ui(form_path("main_window.ui"), self)
 
         self.devices = load_devices_config()  # Loads the config
         self.last_sink_state = {}

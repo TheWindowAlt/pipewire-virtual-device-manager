@@ -1,16 +1,15 @@
 """Dialog for creating and editing virtual devices."""
 
-from PyQt6 import uic
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QDialog, QListWidgetItem, QMessageBox
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QIcon
+from PySide6.QtWidgets import QDialog, QListWidgetItem, QMessageBox
 
 import logging
 
 from .. import pactl
 
 logger = logging.getLogger("Add Device")
-from . import form_path
+from . import form_path, load_ui
 
 
 class AddDeviceDialog(QDialog):
@@ -18,7 +17,7 @@ class AddDeviceDialog(QDialog):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        uic.loadUi(form_path("add_device_dialog.ui"), self)
+        load_ui(form_path("add_device_dialog.ui"), self)
 
         self.setWindowIcon(QIcon.fromTheme("audio-card"))
 

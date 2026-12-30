@@ -32,8 +32,8 @@ import time
 # the app itself runs on, so an inherited setting must never override this
 os.environ["QT_QPA_PLATFORM"] = "xcb"  # the parent must be an X11 window
 
-from PyQt6.QtCore import QTimer
-from PyQt6.QtWidgets import QApplication, QWidget
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import QApplication, QWidget
 
 from . import lv2
 

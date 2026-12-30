@@ -11,15 +11,15 @@
 # packaging/PKGBUILD-release instead.
 
 pkgname=pipewire-virtual-device-manager
-pkgver=0.6.0
+pkgver=r19.274e43f
 pkgrel=1
-pkgdesc="A basic PyQt6 app for managing virtual PipeWire audio sinks, used to play audio on multiple devices at once."
+pkgdesc="A basic PySide6 app for managing virtual PipeWire audio sinks, used to play audio on multiple devices at once."
 arch=('any')
 url="https://github.com/TheWindowAlt/pipewire-virtual-device-manager"
 license=('MIT')
 depends=(
     'python'
-    'python-pyqt6'
+    'python-pyside6'
     'pipewire'
     'wireplumber'
     'libpulse'

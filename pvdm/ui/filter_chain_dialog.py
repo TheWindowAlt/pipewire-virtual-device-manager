@@ -4,10 +4,9 @@ import json
 import sys
 from pathlib import Path
 
-from PyQt6 import uic
-from PyQt6.QtCore import Qt, QProcess, QTimer
-from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import (QApplication, QCheckBox, QDialog, QHBoxLayout,
+from PySide6.QtCore import Qt, QProcess, QTimer
+from PySide6.QtGui import QIcon
+from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QHBoxLayout,
                              QDoubleSpinBox, QFileDialog, QFormLayout, QLineEdit,
                              QMessageBox, QPlainTextEdit, QPushButton, QSpinBox,
                              QWidget)
@@ -16,7 +15,7 @@ from .. import filters, pactl
 import logging
 
 logger = logging.getLogger("Filter Chain")
-from . import form_path
+from . import form_path, load_ui
 
 
 class FilterPickerDialog(QDialog):
@@ -24,7 +23,7 @@ class FilterPickerDialog(QDialog):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        uic.loadUi(form_path("filter_picker_dialog.ui"), self)
+        load_ui(form_path("filter_picker_dialog.ui"), self)
 
         self.setWindowIcon(QIcon.fromTheme("audio-card"))
         self.entries = filters.catalog()
@@ -64,7 +63,7 @@ class FilterChainDialog(QDialog):
 
     def __init__(self, device_name, info, parent=None):
         super().__init__(parent)
-        uic.loadUi(form_path("filter_chain_dialog.ui"), self)
+        load_ui(form_path("filter_chain_dialog.ui"), self)
 
         self.setWindowIcon(QIcon.fromTheme("audio-card"))
         self.device_name = device_name

@@ -1,12 +1,11 @@
 # PipeWire Virtual Device Manager
 
-A small PyQt6 front-end for PipeWire that manages combine sinks: group
-several output devices (say, headphones + a soundbar) into one virtual
-output — no `pactl` by hand.
+A small PySide6 app that manages PipeWire combine sinks.
+Groups several output devices into one virtual output.
 
 ## Requirements
 
-- Python 3 and [PyQt6](https://pypi.org/project/PyQt6/)
+- Python 3 and [PySide6](https://pypi.org/project/PySide6/)
 - PipeWire (with `pactl`) and WirePlumber
 - liblilv (optional — LV2 filter listing and native plugin UIs)
 - Qt Widgets Designer (optional — only for editing the UI)
@@ -130,7 +129,7 @@ Optional per-device keys:
 
 The `.ui` files in `pvdm/ui/forms/` are the single source of truth for the
 interface — edit them with Qt Widgets Designer; there is no `pyuic` build
-step, forms load at runtime with `uic.loadUi()`. An offscreen smoke test
+step, forms load at runtime through a small QUiLoader helper (`load_ui()`). An offscreen smoke test
 covers the UI, config handling and the generated drop-ins:
 
 ```sh

@@ -31,7 +31,7 @@ os.environ["HOME"] = str(Path(_SANDBOX) / "home")
 os.makedirs(os.environ["HOME"], exist_ok=True)
 os.chdir(_SANDBOX)
 
-from PyQt6.QtWidgets import QApplication, QMessageBox  # noqa: E402
+from PySide6.QtWidgets import QApplication, QMessageBox  # noqa: E402
 
 app = QApplication([])
 
