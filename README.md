@@ -17,8 +17,7 @@ output — no `pactl` by hand.
 ./pipewire-virtual-device-manager.py
 ```
 
-`-d`/`--debug` prints debug logging; `-D`/`--DEBUG` also prints advanced
-debug output.
+`-d`/`--debug` prints debug logging.
 
 ## Installing
 

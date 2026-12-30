@@ -5,10 +5,9 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QDialog, QListWidgetItem, QMessageBox
 
-from .. import pactl
 import logging
 
-from ..logging_utils import TRACE
+from .. import pactl
 
 logger = logging.getLogger("Add Device")
 from . import form_path
@@ -65,7 +64,7 @@ class AddDeviceDialog(QDialog):
             "load_method": "config" if self.load_method_combo.currentIndex() == 1 else "service",
             "common_rate": self.common_rate_check.isChecked()
         }
-        logger.log(TRACE, f"Dialog data: {data}")
+        logger.debug(f"Dialog data: {data}")
         return data
 
     # Handles data validation before saving when accept is pressed

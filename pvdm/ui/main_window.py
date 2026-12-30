@@ -12,8 +12,6 @@ from .. import pactl, pipewire
 from ..config import CONFIG_FILE, load_devices_config, save_devices_config
 import logging
 
-from ..logging_utils import TRACE
-
 logger = logging.getLogger("Main Window")
 from . import form_path
 from .add_device_dialog import AddDeviceDialog
@@ -337,7 +335,7 @@ class PipeWireManager(QMainWindow):
                         break
 
             if not has_changed:
-                logger.log(TRACE, "No changes detected. Skipping UI update.")
+                logger.debug("No changes detected. Skipping UI update.")
                 return
 
             self.last_sink_state = current_state_snapshot

@@ -1,35 +1,36 @@
 """Application entry point and command-line handling."""
 
 import argparse
+import logging
 import sys
 
 from PyQt6.QtWidgets import QApplication
 
-import logging
-
-from .logging_utils import configure
+from .ui.main_window import PipeWireManager
 
 logger = logging.getLogger("App")
-from .ui.main_window import PipeWireManager
+
+#: The shared single-line log format every handler uses
+LOG_FORMAT = "[%(levelname)s] %(name)s at %(asctime)s: %(message)s"
 
 
 def parse_args(argv=None):
     """Parse the command-line arguments."""
     argparser = argparse.ArgumentParser(prog="pipewire-virtual-device-manager")
-    debugmode = argparser.add_mutually_exclusive_group()
 
-    # Enables basic debug mode if -d or --debug
-    debugmode.add_argument('-d', '--debug', action='store_true', help='Show basic debugging information.')
-
-    # Enables advanced debug mode if -D or --DEBUG
-    debugmode.add_argument('-D', '--DEBUG', action='store_true', help='Show advanced debugging information.')
+    # Enables debug logging if -d or --debug
+    argparser.add_argument('-d', '--debug', action='store_true',
+                           help='Show debug logging.')
 
     return argparser.parse_args(argv)
 
 
 def main(argv=None):
     cmdargs = parse_args(argv)
-    configure(debug=cmdargs.debug, advanced_debug=cmdargs.DEBUG)
+    logging.basicConfig(
+        level=logging.DEBUG if cmdargs.debug else logging.INFO,
+        format=LOG_FORMAT,
+    )
 
     if cmdargs.debug:
         logger.debug("Debug mode enabled!")
