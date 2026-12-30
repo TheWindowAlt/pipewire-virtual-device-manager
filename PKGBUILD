@@ -11,7 +11,7 @@
 # packaging/PKGBUILD-release instead.
 
 pkgname=pipewire-virtual-device-manager
-pkgver=r19.274e43f
+pkgver=r21.05802e5
 pkgrel=1
 pkgdesc="A basic PySide6 app for managing virtual PipeWire audio sinks, used to play audio on multiple devices at once."
 arch=('any')
