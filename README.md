@@ -22,16 +22,29 @@ debug output.
 
 ## Installing
 
+### Release
+
+Release packages are available for some Linux distributions, and can also be installed using the universal method with the source zip.
+
+#### Universal
+
+#### Arch Linux
+
+
+
+### Source
+
+#### Universal
+
 ```sh
 sudo ./install.sh
 ```
 
-Installs to `/usr` by default (`PVDM_PREFIX` overrides it) — the same
-layout the distribution package installs — creating a
-`pipewire-virtual-device-manager` command and an application shortcut.
+Installs to `/usr` by default. (`PVDM_PREFIX` overrides it)
+Also adds an application shortcut.
 `sudo ./install.sh uninstall` removes it again.
 
-### Arch Linux
+#### Arch Linux
 
 On Arch-based systems, build a package from the included `PKGBUILD` — it
 pulls the latest commit straight from the git repository:
@@ -41,8 +54,8 @@ mkdir build && cp PKGBUILD build/ && cd build
 makepkg -si
 ```
 
-To distribute a source snapshot without git, generate a tarball that can
-be built with `makepkg` the same way:
+The `PKGBUILD` always fetches from git; to package a tarball instead, point
+its `source=()` at the tarball file. Generating one:
 
 ```sh
 git archive --prefix="pipewire-virtual-device-manager-0.6.0/" \
@@ -50,7 +63,15 @@ git archive --prefix="pipewire-virtual-device-manager-0.6.0/" \
             -o pipewire-virtual-device-manager-0.6.0.tar.gz HEAD
 ```
 
->Tested on CachyOS
+Installing from a tarball needs no git on the target machine:
+
+```sh
+tar xzf pipewire-virtual-device-manager-0.6.0.tar.gz
+cd pipewire-virtual-device-manager-0.6.0
+sudo ./install.sh
+```
+
+That produces the exact same `/usr` tree as the package.
 
 ## How devices are created
 
@@ -74,6 +95,7 @@ not been picked up yet shows as *Pending* and stays unloadable from the app.
 
 ## Filter chains
 
+> [!IMPORTANT]
 > This is an advanced feature.
 
 The **Filters** button opens a window where each output of a device can get
@@ -92,6 +114,7 @@ plugin's own UI window and streams changes back live. It runs in a separate,
 lowest-priority process that self-terminates if the plugin misbehaves, so it
 can not take the application or the desktop down.
 
+> [!WARNING]
 > Native UI support is experimental.
 
 ## Configuration
@@ -107,8 +130,8 @@ Optional per-device keys:
 - `extra_args` — raw module arguments, one spa JSON `key = value` per line;
   keys the app builds itself are dropped with a warning.
 - `load_method` — `service` (default) or `config`.
-- `common_rate` — pin the graph to a common sample rate while the device is
-  in use.
+- `common_rate` — pin the graph and devices to a common sample rate while the device is
+  in use. Causes WirePlumber restart when switching to and from device.
 
 ## Development
 
