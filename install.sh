@@ -9,10 +9,6 @@
 # PVDM_PREFIX overrides the installation prefix (defaults to /usr/local).
 # DESTDIR stages the install into a package build root (e.g. makepkg),
 # without running the desktop database update.
-#
-# Run as root for a real install, e.g. through KDevelop's Install action, or
-# manually with:
-#     sudo ./install.sh
 set -e
 
 SRC="$(dirname "$(readlink -f "$0")")"

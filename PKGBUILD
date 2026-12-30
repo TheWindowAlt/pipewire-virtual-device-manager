@@ -20,7 +20,7 @@ depends=(
     'libpulse'
 )
 optdepends=(
-    'lilv: LV2 filter plugin listing and native UIs'
+    'lilv: LV2 filter plugin listing and native UIs, needed for LV2 filter support'
     'lsp-plugins: Linux Studio Plugins filters'
     'calf: Calf Studio Gear filters'
 )
@@ -32,7 +32,7 @@ sha256sums=('SKIP')
 
 pkgver() {
     cd "$srcdir/pipewire-virtual-device-manager"
-    # vX.Y.Z tags become 0.6.0, vX.Y.Z-3-gabcd123 becomes 0.6.0.r3.abcd123;
+    # vX.Y.Z tags become 0.6.0, vX.Y.Z-3-abcd123 becomes 0.6.0.r3.abcd123;
     # without tags the commit count and short hash are used. The pipe to
     # sed would swallow git's exit status, so the tag check is explicit
     if git describe --tags --long >/dev/null 2>&1; then

@@ -23,7 +23,7 @@ debug output.
 ## Installing
 
 ```sh
-sudo ./install.sh          # or: Project → Install in KDevelop
+sudo ./install.sh
 ```
 
 Installs to `/usr/local` by default (`PVDM_PREFIX` overrides it), creates a
@@ -59,7 +59,7 @@ The **Filters** button opens a window where each output of a device can get
 its own chain of filter plugins (a wrapper sink is created per filtered
 output, and the combine targets the wrappers):
 
-- **Builtin filters** (biquads, volume, delay, convolver) come with
+- **Builtin filters** (biquads, volume, delay, convolver, etc.) come with
   prewritten parameter editors.
 - **LADSPA** plugins are discovered by scanning the plugin directories;
   editors are generated from each plugin's control-port metadata.
