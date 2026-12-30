@@ -39,11 +39,17 @@ sudo ./install.sh
 
 #### Arch Linux
 
+Download the pkg.tar.zst from the release page and run:
 
+```sh
+sudo pacman -U package-file-here.pkg.tar.zst
+```
 
 ### Source
 
 #### Universal
+
+Clone the repo, then run:
 
 ```sh
 sudo ./install.sh

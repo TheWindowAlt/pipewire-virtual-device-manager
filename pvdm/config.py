@@ -14,7 +14,9 @@ import os
 import shutil
 from pathlib import Path
 
-from .logging_utils import print_formatted
+import logging
+
+logger = logging.getLogger("Config")
 
 #: The user's configuration root (honours XDG_CONFIG_HOME when absolute)
 CONFIG_ROOT = (Path(os.environ["XDG_CONFIG_HOME"])
@@ -63,10 +65,10 @@ def _migrate_legacy_config():
     try:
         shutil.move(str(best[1]), str(CONFIG_FILE))
     except OSError as e:
-        print_formatted(f"Could not migrate {best[1]} to {CONFIG_FILE}: {e}", "warning")
+        logger.warning(f"Could not migrate {best[1]} to {CONFIG_FILE}: {e}")
         return
-    print_formatted(
-        f"Migrated the configuration from {best[1]} to {CONFIG_FILE}.", "success")
+    logger.info(
+        f"Migrated the configuration from {best[1]} to {CONFIG_FILE}.")
 
 
 def load_devices_config():
@@ -75,7 +77,7 @@ def load_devices_config():
         _migrate_legacy_config()
 
     if not CONFIG_FILE.exists():
-        print_formatted(f"Config file {CONFIG_FILE} not found. Creating default...", "warning")
+        logger.warning(f"Config file {CONFIG_FILE} not found. Creating default...")
         if not create_default_config():
             return {}
 
@@ -99,10 +101,10 @@ def load_devices_config():
             }
         return devices
     except json.JSONDecodeError:
-        print_formatted(f"Invalid JSON in {CONFIG_FILE}!", "error")
+        logger.error(f"Invalid JSON in {CONFIG_FILE}!")
         return {}
     except Exception as e:
-        print_formatted(f"Error loading config: {e}", "error")
+        logger.error(f"Error loading config: {e}")
         return {}
 
 
@@ -133,10 +135,10 @@ def save_devices_config(devices):
         CONFIG_DIR.mkdir(parents=True, exist_ok=True)
         with open(CONFIG_FILE, 'w') as f:
             json.dump(data, f, indent=2)
-        print_formatted(f"Config saved to {CONFIG_FILE}", "success")
+        logger.info(f"Config saved to {CONFIG_FILE}")
         return True
     except Exception as e:
-        print_formatted(f"Error saving config: {e}", "error")
+        logger.error(f"Error saving config: {e}")
         return False
 
 
@@ -146,8 +148,8 @@ def create_default_config():
         CONFIG_DIR.mkdir(parents=True, exist_ok=True)
         with open(CONFIG_FILE, 'w') as f:
             f.write("[]")
-        print_formatted(f"Created empty config: {CONFIG_FILE}", "success")
+        logger.info(f"Created empty config: {CONFIG_FILE}")
         return True
     except Exception as e:
-        print_formatted(f"Error creating config: {e}", "error")
+        logger.error(f"Error creating config: {e}")
         return False

@@ -6,7 +6,11 @@ from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QDialog, QListWidgetItem, QMessageBox
 
 from .. import pactl
-from ..logging_utils import print_formatted
+import logging
+
+from ..logging_utils import TRACE
+
+logger = logging.getLogger("Add Device")
 from . import form_path
 
 
@@ -19,7 +23,7 @@ class AddDeviceDialog(QDialog):
 
         self.setWindowIcon(QIcon.fromTheme("audio-card"))
 
-        print_formatted("AddDeviceDialog opened.", "debug")
+        logger.debug("AddDeviceDialog opened.")
 
         self.button_box.accepted.connect(self.accept)
         self.button_box.rejected.connect(self.reject)
@@ -28,7 +32,7 @@ class AddDeviceDialog(QDialog):
 
     def load_available_sinks(self):
         sinks = pactl.get_available_sinks()  # Gets all the available devices
-        print_formatted(f"Found {len(sinks)} available sinks.", "debug")
+        logger.debug(f"Found {len(sinks)} available sinks.")
 
         for sink_name, sink_info in sinks.items():  # Goes through each one
             display_text = f"{sink_info['description']}"  # Gets the display name (description)
@@ -61,7 +65,7 @@ class AddDeviceDialog(QDialog):
             "load_method": "config" if self.load_method_combo.currentIndex() == 1 else "service",
             "common_rate": self.common_rate_check.isChecked()
         }
-        print_formatted(f"Dialog data: {data}", "DEBUG")
+        logger.log(TRACE, f"Dialog data: {data}")
         return data
 
     # Handles data validation before saving when accept is pressed
@@ -70,23 +74,23 @@ class AddDeviceDialog(QDialog):
 
         # Checks for Device Name
         if not data["name"]:
-            print_formatted("Validation failed: Device Name is empty.", "error")
+            logger.error("Validation failed: Device Name is empty.")
             QMessageBox.warning(self, "Validation Error", "Device Name is required.")
             return
 
         # Checks for Sink Name
         if not data["sink_name"]:
-            print_formatted("Validation failed: Sink Name is empty.", "error")
+            logger.error("Validation failed: Sink Name is empty.")
             QMessageBox.warning(self, "Validation Error", "Sink Name is required.")
             return
 
         # Checks for Selected Sinks
         if not data["slaves"]:
-            print_formatted("Validation failed: No slave devices provided.", "error")
+            logger.error("Validation failed: No slave devices provided.")
             QMessageBox.warning(self, "Validation Error", "At least one slave device is required.")
             return
 
         # Description is optional, so that isn't checked
 
-        print_formatted(f"Validation passed for device: {data['name']}", "debug")
+        logger.debug(f"Validation passed for device: {data['name']}")
         super().accept()

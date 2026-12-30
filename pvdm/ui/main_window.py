@@ -10,7 +10,11 @@ from PyQt6.QtWidgets import (QDialog, QHeaderView, QMainWindow,
 
 from .. import pactl, pipewire
 from ..config import CONFIG_FILE, load_devices_config, save_devices_config
-from ..logging_utils import print_formatted
+import logging
+
+from ..logging_utils import TRACE
+
+logger = logging.getLogger("Main Window")
 from . import form_path
 from .add_device_dialog import AddDeviceDialog
 from .filter_chain_dialog import FilterChainDialog
@@ -46,7 +50,7 @@ class PipeWireManager(QMainWindow):
         self._loaded_names = set()  # Sinks present in the graph, from the last refresh
         self._refresh_lock = False
 
-        print_formatted(f"Loaded {len(self.devices)} devices from {CONFIG_FILE}.", "info")
+        logger.info(f"Loaded {len(self.devices)} devices from {CONFIG_FILE}.")
 
         self.init_ui()
 
@@ -56,7 +60,7 @@ class PipeWireManager(QMainWindow):
         self.refresh_timer.timeout.connect(self.refresh_status)
         self.refresh_timer.timeout.connect(self._sync_rate_rules)
         self.refresh_timer.start(500)
-        print_formatted("Polling timer started.", "debug")
+        logger.debug("Polling timer started.")
 
         self.refresh_status()  # Refreshes the UI
 
@@ -203,19 +207,19 @@ class PipeWireManager(QMainWindow):
     # Opens the filter chain window for the device; on accept the chains are
     # saved and the device is re-applied if it is loaded
     def edit_filters(self, device_name):
-        print_formatted(f"Editing filter chains: {device_name}", "info")
+        logger.info(f"Editing filter chains: {device_name}")
         info = self.devices[device_name]
         dialog = FilterChainDialog(device_name, info, self)
 
         if dialog.exec() != QDialog.DialogCode.Accepted:
-            print_formatted("FilterChainDialog cancelled by user.", "debug")
+            logger.debug("FilterChainDialog cancelled by user.")
             return
 
         info["filters"] = dialog.get_data()
         was_loaded = info["sink_name"] in pactl.get_available_sinks()
 
         if was_loaded:
-            print_formatted(f"Re-applying device: {device_name}...", "info")
+            logger.info(f"Re-applying device: {device_name}...")
 
             def work():
                 self._wp_settle_until = time.monotonic() + 15
@@ -228,11 +232,11 @@ class PipeWireManager(QMainWindow):
 
             self._run_operation(work)
 
-        print_formatted(f"Updated filter chains: {device_name}", "success")
+        logger.info(f"Updated filter chains: {device_name}")
         if self._save_config("Could not save the updated device to config."):
-            print_formatted(f"Successfully saved device: {device_name}", "success")
+            logger.info(f"Successfully saved device: {device_name}")
         else:
-            print_formatted(f"Failed to save device: {device_name}", "error")
+            logger.error(f"Failed to save device: {device_name}")
 
     def delete_selected(self):
         name = self._selected_device()
@@ -295,13 +299,13 @@ class PipeWireManager(QMainWindow):
             if not self.devices:
                 self._loaded_names = set()
                 if self.table.rowCount() != 0:
-                    print_formatted("No devices configured. Table is empty.", "info")
+                    logger.info("No devices configured. Table is empty.")
                     self.table.setRowCount(0)
                     self.last_sink_state = {}
                 self.update_action_buttons()
 
                 if self.refresh_timer.isActive():
-                    print_formatted("No devices configured. Stopping polling timer.", "debug")
+                    logger.debug("No devices configured. Stopping polling timer.")
                     self.refresh_timer.stop()
                 return
 
@@ -336,7 +340,7 @@ class PipeWireManager(QMainWindow):
                         break
 
             if not has_changed:
-                print_formatted("No changes detected. Skipping UI update.", "DEBUG")
+                logger.log(TRACE, "No changes detected. Skipping UI update.")
                 return
 
             self.last_sink_state = current_state_snapshot
@@ -344,13 +348,13 @@ class PipeWireManager(QMainWindow):
             device_count = len(self.devices)
             loaded_count = sum(1 for info in self.devices.values() if info["sink_name"] in sink_details)
 
-            print_formatted(f"Found {loaded_count} out of {device_count} devices loaded.", "info")
+            logger.info(f"Found {loaded_count} out of {device_count} devices loaded.")
 
             if loaded_count > 0 and not self.refresh_timer.isActive():
-                print_formatted("Modules loaded. Resuming polling timer.", "debug")
+                logger.debug("Modules loaded. Resuming polling timer.")
                 self.refresh_timer.start(500)
             elif loaded_count == 0 and self.refresh_timer.isActive():
-                print_formatted("No modules loaded. Stopping polling timer.", "debug")
+                logger.debug("No modules loaded. Stopping polling timer.")
                 self.refresh_timer.stop()
 
             self.table.setRowCount(device_count)
@@ -395,7 +399,7 @@ class PipeWireManager(QMainWindow):
 
                 self.table.setItem(row, 2, status_widget)
 
-            print_formatted(f"Table updated with {device_count} rows.", "debug")
+            logger.debug(f"Table updated with {device_count} rows.")
             self.update_action_buttons()
 
         finally:
@@ -413,19 +417,19 @@ class PipeWireManager(QMainWindow):
 
     # Opens device creation dialog to create new device
     def add_device(self):
-        print_formatted("User clicked 'Add Device' button.", "info")
+        logger.info("User clicked 'Add Device' button.")
         dialog = AddDeviceDialog(self)
 
-        print_formatted("Showing AddDeviceDialog...", "debug")
+        logger.debug("Showing AddDeviceDialog...")
         if dialog.exec() != QDialog.DialogCode.Accepted:
-            print_formatted("AddDeviceDialog cancelled by user.", "debug")
+            logger.debug("AddDeviceDialog cancelled by user.")
             return
 
-        print_formatted("AddDeviceDialog accepted.", "info")
+        logger.info("AddDeviceDialog accepted.")
         data = dialog.get_data()
 
         if data["name"] in self.devices:
-            print_formatted(f"Duplicate device name: '{data['name']}' already exists.", "warning")
+            logger.warning(f"Duplicate device name: '{data['name']}' already exists.")
             QMessageBox.warning(self, "Duplicate", f"A device named '{data['name']}' already exists.")
             return
 
@@ -439,17 +443,17 @@ class PipeWireManager(QMainWindow):
             "common_rate": data["common_rate"]
         }
 
-        print_formatted(f"Added device '{data['name']}' to internal list.", "info")
+        logger.info(f"Added device '{data['name']}' to internal list.")
 
-        print_formatted("Saving updated config to devices.json...", "debug")
+        logger.debug("Saving updated config to devices.json...")
         if self._save_config("Could not save the new device to config."):
-            print_formatted(f"Successfully saved device: {data['name']}", "success")
+            logger.info(f"Successfully saved device: {data['name']}")
         else:
-            print_formatted(f"Failed to save device: {data['name']}", "error")
+            logger.error(f"Failed to save device: {data['name']}")
 
     # Opens device creation dialog to edit existing device
     def edit_device(self, device_name):
-        print_formatted(f"Editing device: {device_name}", "info")
+        logger.info(f"Editing device: {device_name}")
         info = self.devices[device_name]
         was_loaded = info["sink_name"] in pactl.get_available_sinks()
 
@@ -467,17 +471,17 @@ class PipeWireManager(QMainWindow):
             if item.data(Qt.ItemDataRole.UserRole) in info["slaves"]:
                 item.setCheckState(Qt.CheckState.Checked)
 
-        print_formatted("Showing AddDeviceDialog...", "debug")
+        logger.debug("Showing AddDeviceDialog...")
         if dialog.exec() != QDialog.DialogCode.Accepted:
-            print_formatted("AddDeviceDialog cancelled by user.", "debug")
+            logger.debug("AddDeviceDialog cancelled by user.")
             return
 
-        print_formatted("AddDeviceDialog accepted.", "info")
+        logger.info("AddDeviceDialog accepted.")
         data = dialog.get_data()
 
         # The device being edited is allowed to keep its own name
         if data["name"] in self.devices and data["name"] != device_name:
-            print_formatted(f"Duplicate device name: '{data['name']}' already exists.", "warning")
+            logger.warning(f"Duplicate device name: '{data['name']}' already exists.")
             QMessageBox.warning(self, "Duplicate", f"A device named '{data['name']}' already exists.")
             return
 
@@ -501,7 +505,7 @@ class PipeWireManager(QMainWindow):
         # Re-applies the device with the edited settings (unloading with the
         # old load method first, in case it changed)
         if was_loaded:
-            print_formatted(f"Re-applying device: {data['name']}...", "info")
+            logger.info(f"Re-applying device: {data['name']}...")
             old_info = info
             new_info = self.devices[data["name"]]
 
@@ -515,19 +519,19 @@ class PipeWireManager(QMainWindow):
 
             self._run_operation(work)
 
-        print_formatted(f"Updated device: {data['name']}", "success")
-        print_formatted("Saving updated config to devices.json...", "debug")
+        logger.info(f"Updated device: {data['name']}")
+        logger.debug("Saving updated config to devices.json...")
         if self._save_config("Could not save the updated device to config."):
-            print_formatted(f"Successfully saved device: {data['name']}", "success")
+            logger.info(f"Successfully saved device: {data['name']}")
         else:
-            print_formatted(f"Failed to save device: {data['name']}", "error")
+            logger.error(f"Failed to save device: {data['name']}")
 
     # Opens delete confirmation prompt, if yes deletes and unloads device
     def delete_device(self, device_name):
-        print_formatted(f"Deleting device: {device_name}", "warning")
+        logger.warning(f"Deleting device: {device_name}")
 
         if device_name not in self.devices:
-            print_formatted(f"Device '{device_name}' no longer exists.", "warning")
+            logger.warning(f"Device '{device_name}' no longer exists.")
             QMessageBox.warning(self, "Not Found", f"Device '{device_name}' was not found.")
             return
 
@@ -541,7 +545,7 @@ class PipeWireManager(QMainWindow):
         )
 
         if reply == QMessageBox.StandardButton.No:
-            print_formatted("Deletion cancelled by user.", "debug")
+            logger.debug("Deletion cancelled by user.")
             return
 
         # Unloads the device before deleting so no declaration is left behind
@@ -559,15 +563,15 @@ class PipeWireManager(QMainWindow):
 
         def on_done(device_name, ok, message):
             if ok:
-                print_formatted(f"Deleted device: {device_name}", "success")
+                logger.info(f"Deleted device: {device_name}")
                 del self.devices[device_name]
             else:
                 QMessageBox.warning(self, "Delete Failed", message)
-            print_formatted("Saving updated config to devices.json...", "debug")
+            logger.debug("Saving updated config to devices.json...")
             if self._save_config("Could not save the config after deletion."):
-                print_formatted("Successfully saved config after deletion.", "success")
+                logger.info("Successfully saved config after deletion.")
             else:
-                print_formatted("Failed to save config after deletion.", "error")
+                logger.error("Failed to save config after deletion.")
 
         self._run_operation(work, lambda result: on_done(device_name, *result))
 
@@ -604,9 +608,9 @@ class PipeWireManager(QMainWindow):
         info = self.devices[device_name]
         sink_name = info["sink_name"]
 
-        print_formatted(f"Attempting to load device: {device_name} (sink_name={sink_name})", "info")
+        logger.info(f"Attempting to load device: {device_name} (sink_name={sink_name})")
         if sink_name in pactl.get_available_sinks():
-            print_formatted(f"{device_name} is already loaded.", "warning")
+            logger.warning(f"{device_name} is already loaded.")
             self.refresh_status()
             return
 
@@ -621,7 +625,7 @@ class PipeWireManager(QMainWindow):
 
     def _load_done(self, device_name, ok, message):
         if ok:
-            print_formatted(f"Loaded {device_name} successfully", "success")
+            logger.info(f"Loaded {device_name} successfully")
         else:
             QMessageBox.warning(self, "Load Failed", message)
         self.refresh_status()
@@ -630,13 +634,13 @@ class PipeWireManager(QMainWindow):
         info = self.devices[device_name]
         sink_name = info["sink_name"]
 
-        print_formatted(f"Attempting to unload device: {device_name} (sink_name={sink_name})", "info")
+        logger.info(f"Attempting to unload device: {device_name} (sink_name={sink_name})")
         # A config drop-in can be unloaded even when the sink is not
         # visible (PipeWire down or mid-restart) — removing the file is
         # what unload means for that backend
         if sink_name not in pactl.get_available_sinks() \
                 and not pipewire.conf_exists(sink_name):
-            print_formatted(f"{device_name} is not loaded.", "warning")
+            logger.warning(f"{device_name} is not loaded.")
             self.refresh_status()
             return
 
@@ -651,7 +655,7 @@ class PipeWireManager(QMainWindow):
 
     def _unload_done(self, device_name, ok, message):
         if ok:
-            print_formatted(f"Unloaded {device_name} successfully", "success")
+            logger.info(f"Unloaded {device_name} successfully")
         else:
             QMessageBox.warning(self, "Unload Failed", message)
         self.refresh_status()

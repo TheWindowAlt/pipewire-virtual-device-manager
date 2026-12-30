@@ -5,9 +5,13 @@ devices.json
 # KDevelop project files
 .kdev4/
 *.kdev4
-dist/
 
-# makepkg artifacts
+# package artifacts
 pkg/
 src/
 *.pkg.tar.*
+release/
+dist/
+
+# makepkg VCS clone left in-tree by in-repo builds
+pipewire-virtual-device-manager/

@@ -29,7 +29,9 @@ import sys
 from pathlib import Path
 
 from . import lv2
-from .logging_utils import print_formatted
+import logging
+
+logger = logging.getLogger("Filters")
 
 # --- LADSPA header constants (ladspa.h) ---
 _LADSPA_PORT_INPUT = 0x1
@@ -219,9 +221,8 @@ def _scan_ladspa_file(path):
     if not probe:
         return []
     if not _plausible_pointer(ctypes.cast(probe, ctypes.POINTER(ctypes.c_void_p))[2]):
-        print_formatted(
-            f"Skipping LADSPA plugin {path.name}: nonstandard descriptor layout.",
-            "warning")
+        logger.warning(
+            f"Skipping LADSPA plugin {path.name}: nonstandard descriptor layout.")
         return []
 
     entries = []
@@ -292,19 +293,19 @@ def _scan_ladspa_isolated(path):
             capture_output=True, text=True, timeout=60,
         )
     except Exception as e:
-        print_formatted(f"Could not scan LADSPA plugin {path.name}: {e}", "warning")
+        logger.warning(f"Could not scan LADSPA plugin {path.name}: {e}")
         return []
     if result.stderr:
         sys.stderr.write(result.stderr)
     if result.returncode != 0:
-        print_formatted(
+        logger.warning(
             f"Skipping LADSPA plugin {path.name}: the scan died "
-            "(return code %d)." % result.returncode, "warning")
+            "(return code %d)." % result.returncode)
         return []
     try:
         return json.loads(result.stdout)
     except ValueError:
-        print_formatted(f"Skipping LADSPA plugin {path.name}: unreadable scan output.", "warning")
+        logger.warning(f"Skipping LADSPA plugin {path.name}: unreadable scan output.")
         return []
     return []
 
@@ -359,19 +360,19 @@ def _scan_lv2_isolated():
             capture_output=True, text=True, timeout=120,
         )
     except Exception as e:
-        print_formatted(f"Could not enumerate the LV2 plugins: {e}", "warning")
+        logger.warning(f"Could not enumerate the LV2 plugins: {e}")
         return []
     if result.stderr:
         sys.stderr.write(result.stderr)
     if result.returncode != 0:
-        print_formatted(
+        logger.warning(
             f"Skipping the LV2 plugins: the enumeration died "
-            "(return code %d)." % result.returncode, "warning")
+            "(return code %d)." % result.returncode)
         return []
     try:
         plugins = json.loads(result.stdout)
     except ValueError:
-        print_formatted("Skipping the LV2 plugins: unreadable enumeration output.", "warning")
+        logger.warning("Skipping the LV2 plugins: unreadable enumeration output.")
         return []
 
     entries = []

@@ -5,7 +5,11 @@ import sys
 
 from PyQt6.QtWidgets import QApplication
 
-from .logging_utils import configure, print_formatted
+import logging
+
+from .logging_utils import configure
+
+logger = logging.getLogger("App")
 from .ui.main_window import PipeWireManager
 
 
@@ -28,7 +32,7 @@ def main(argv=None):
     configure(debug=cmdargs.debug, advanced_debug=cmdargs.DEBUG)
 
     if cmdargs.debug:
-        print_formatted("Debug mode enabled!", "debug")
+        logger.debug("Debug mode enabled!")
 
     app = QApplication(sys.argv)
     window = PipeWireManager()

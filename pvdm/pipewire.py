@@ -27,7 +27,9 @@ import time
 from pathlib import Path
 
 from . import filters
-from .logging_utils import print_formatted
+import logging
+
+logger = logging.getLogger("PipeWire")
 
 #: Directory holding PipeWire configuration drop-ins (``config`` backend).
 CONF_DIR = Path.home() / ".config" / "pipewire" / "pipewire.conf.d"
@@ -180,12 +182,12 @@ def _extra_arg_pairs(info):
         if not line:
             continue
         if "=" not in line:
-            print_formatted(f"Ignoring extra argument without '=': {line}", "warning")
+            logger.warning(f"Ignoring extra argument without '=': {line}")
             continue
         key, value = line.split("=", 1)
         key = key.strip()
         if key in RESERVED_KEYS:
-            print_formatted(f"Ignoring reserved extra argument: {line}", "warning")
+            logger.warning(f"Ignoring reserved extra argument: {line}")
             continue
         pairs.append((key, value.strip()))
     return pairs
@@ -426,9 +428,9 @@ def write_device_modules(name, info):
         if legacy.exists():
             legacy.unlink()
     except OSError as e:
-        print_formatted(f"Failed to write {path}: {e}", "error")
+        logger.error(f"Failed to write {path}: {e}")
         return False
-    print_formatted(f"Wrote module declarations: {path}", "success")
+    logger.info(f"Wrote module declarations: {path}")
     return True
 
 
@@ -445,9 +447,9 @@ def write_device_conf(name, info):
         CONF_DIR.mkdir(parents=True, exist_ok=True)
         path.write_text(content)
     except OSError as e:
-        print_formatted(f"Direct write failed ({e}); retrying with elevated privileges...", "info")
+        logger.info(f"Direct write failed ({e}); retrying with elevated privileges...")
         return _elevated_write(path, content)
-    print_formatted(f"Wrote PipeWire configuration: {path}", "success")
+    logger.info(f"Wrote PipeWire configuration: {path}")
     return True
 
 
@@ -455,16 +457,16 @@ def remove_device_conf(sink_name):
     """Remove the drop-in for ``sink_name``. Returns True on success."""
     path = conf_path(sink_name)
     if not path.exists():
-        print_formatted(f"No PipeWire configuration found for {sink_name}.", "debug")
+        logger.debug(f"No PipeWire configuration found for {sink_name}.")
         return True
     try:
         path.unlink()
     except OSError as e:
-        print_formatted(f"Direct removal failed ({e}); retrying with elevated privileges...", "info")
+        logger.info(f"Direct removal failed ({e}); retrying with elevated privileges...")
         if not _escalate(["rm", "-f", str(path)]):
-            print_formatted(f"Failed to remove {path}", "error")
+            logger.error(f"Failed to remove {path}")
             return False
-    print_formatted(f"Removed PipeWire configuration: {path}", "success")
+    logger.info(f"Removed PipeWire configuration: {path}")
     return True
 
 
@@ -489,7 +491,7 @@ def install_unit_template():
             HOST_SCRIPT.chmod(0o755)
             changed = True
     except OSError as e:
-        print_formatted(f"Failed to install the device host: {e}", "error")
+        logger.error(f"Failed to install the device host: {e}")
         return False, changed
     if changed:
         if not _systemctl("daemon-reload"):
@@ -514,13 +516,13 @@ def write_device_rate(sink_name, rate):
         if rate is None:
             if path.exists():
                 path.unlink()
-                print_formatted(f"Removed the forced-rate file: {path}", "success")
+                logger.info(f"Removed the forced-rate file: {path}")
             return True
         path.write_text(f"{int(rate)}\n")
-        print_formatted(f"Wrote the forced rate ({int(rate)} Hz): {path}", "success")
+        logger.info(f"Wrote the forced rate ({int(rate)} Hz): {path}")
         return True
     except OSError as e:
-        print_formatted(f"Failed to update {path}: {e}", "error")
+        logger.error(f"Failed to update {path}: {e}")
         return False
 
 
@@ -546,7 +548,7 @@ def service_start(sink_name, name, info):
     # restart (not start): an already-running host must reload the new
     # module declarations, and restart also works when it is stopped
     if not _systemctl("restart", instance):
-        print_formatted(f"Failed to start {instance}", "error")
+        logger.error(f"Failed to start {instance}")
         return False
     return True
 
@@ -566,10 +568,10 @@ def _systemctl(*args, timeout=30):
             ["systemctl", "--user", *args], capture_output=True, text=True, timeout=timeout
         )
     except Exception as e:
-        print_formatted(f"systemctl failed: {e}", "error")
+        logger.error(f"systemctl failed: {e}")
         return False
     if result.returncode != 0 and args[0] != "is-active":
-        print_formatted(f"systemctl {' '.join(args)} failed: {result.stderr.strip()}", "warning")
+        logger.warning(f"systemctl {' '.join(args)} failed: {result.stderr.strip()}")
     return result.returncode == 0
 
 
@@ -596,7 +598,7 @@ def _escalate(args, timeout=120):
         except FileNotFoundError:
             continue
         except Exception as e:
-            print_formatted(f"Elevated command failed: {e}", "error")
+            logger.error(f"Elevated command failed: {e}")
             return False
         if result.returncode == 0:
             _escalation_backend = backend
@@ -605,7 +607,7 @@ def _escalate(args, timeout=120):
         if backend == "pkexec":
             break  # the prompt was cancelled; do not retry
     if last is not None and last.stderr.strip():
-        print_formatted(last.stderr.strip(), "warning")
+        logger.warning(last.stderr.strip())
     return False
 
 
@@ -627,7 +629,7 @@ def _elevated_write(path, content):
             return False
         if not _escalate(["install", "-m", "644", tmp, str(path)]):
             return False
-        print_formatted(f"Wrote PipeWire configuration: {path}", "success")
+        logger.info(f"Wrote PipeWire configuration: {path}")
         return True
     finally:
         if tmp:
@@ -685,14 +687,14 @@ def enable_wp_conf(sink_name):
     source = wp_conf_state(sink_name)
     conf = wp_conf_path(sink_name)
     if not source.exists():
-        print_formatted(f"No generated rate rule for {sink_name} in the state directory.", "warning")
+        logger.warning(f"No generated rate rule for {sink_name} in the state directory.")
         return False
     content = source.read_text()
     if conf.exists() and conf.read_text() == content:
         return False
     WP_CONF_DIR.mkdir(parents=True, exist_ok=True)
     conf.write_text(content)
-    print_formatted(f"Enabled the sample-rate override: {conf}", "success")
+    logger.info(f"Enabled the sample-rate override: {conf}")
     return True
 
 
@@ -702,7 +704,7 @@ def disable_wp_conf(sink_name):
     if not conf.exists():
         return False
     conf.unlink()
-    print_formatted(f"Disabled the sample-rate override: {conf}", "success")
+    logger.info(f"Disabled the sample-rate override: {conf}")
     return True
 
 
@@ -718,10 +720,10 @@ def reassert_default_sink(sink_name, timeout=4.0):
     while time.monotonic() < deadline:
         set_default_sink(sink_name)
         if get_default_sink() == sink_name:
-            print_formatted(f"Default sink re-asserted to {sink_name}.", "success")
+            logger.info(f"Default sink re-asserted to {sink_name}.")
             return True
         time.sleep(1)
-    print_formatted(f"Could not re-assert the default sink '{sink_name}'.", "warning")
+    logger.warning(f"Could not re-assert the default sink '{sink_name}'.")
     return False
 
 
@@ -738,11 +740,11 @@ def set_wp_conf_enabled(sink_name, enabled, reassert_sink=None):
     if not changed:
         return False
     if not _systemctl("restart", "wireplumber"):
-        print_formatted("Failed to restart WirePlumber.", "error")
+        logger.error("Failed to restart WirePlumber.")
         return False
     if reassert_sink:
         reassert_default_sink(reassert_sink)
-    print_formatted("Restarted WirePlumber to apply the sample rate.", "info")
+    logger.info("Restarted WirePlumber to apply the sample rate.")
     return True
 
 
@@ -772,11 +774,11 @@ def write_device_state(name, info, loaded):
         if loaded and info.get("common_rate"):
             content = generate_wp_conf(name, info)
             if content is None:
-                print_formatted(f"Could not determine a common sample rate for {name}.", "warning")
+                logger.warning(f"Could not determine a common sample rate for {name}.")
                 wp_path.unlink(missing_ok=True)
             else:
                 wp_path.write_text(content)
-                print_formatted(f"Wrote the rate rule: {wp_path}", "success")
+                logger.info(f"Wrote the rate rule: {wp_path}")
         elif wp_path.exists():
             wp_path.unlink()
 
@@ -789,9 +791,9 @@ def write_device_state(name, info, loaded):
             modules_path.write_text(generate_modules_script(name, info))
         elif modules_path.exists():
             modules_path.unlink()
-            print_formatted(f"Removed module declarations: {modules_path}", "success")
+            logger.info(f"Removed module declarations: {modules_path}")
     except OSError as e:
-        print_formatted(f"Failed to write the device state: {e}", "error")
+        logger.error(f"Failed to write the device state: {e}")
         return False
     return True
 
@@ -805,7 +807,7 @@ def remove_device_state(sink_name):
             if path.exists():
                 path.unlink()
         except OSError as e:
-            print_formatted(f"Failed to remove {path}: {e}", "error")
+            logger.error(f"Failed to remove {path}: {e}")
             return False
     return True
 
@@ -836,7 +838,7 @@ def apply_load(name, info):
     instance = service_instance(sink_name)
     _systemctl("enable", instance)  # brings the sinks back at boot
     if not _systemctl("start", instance):
-        print_formatted(f"Failed to start {instance}", "error")
+        logger.error(f"Failed to start {instance}")
         return False
 
     appeared = wait_for_sink(sink_name)
@@ -890,15 +892,15 @@ def force_graph_rate(rate):
             capture_output=True, text=True, timeout=10,
         )
     except Exception as e:
-        print_formatted(f"Failed to set the graph rate: {e}", "error")
+        logger.error(f"Failed to set the graph rate: {e}")
         return False
     if result.returncode != 0:
-        print_formatted(f"Failed to set the graph rate: {result.stderr.strip()}", "error")
+        logger.error(f"Failed to set the graph rate: {result.stderr.strip()}")
         return False
     if int(rate):
-        print_formatted(f"Graph sample rate forced to {int(rate)} Hz.", "success")
+        logger.info(f"Graph sample rate forced to {int(rate)} Hz.")
     else:
-        print_formatted("Graph sample rate force released.", "success")
+        logger.info("Graph sample rate force released.")
     return True
 
 
@@ -912,7 +914,7 @@ def _node_id(node_name):
     try:
         result = subprocess.run(["pw-dump"], capture_output=True, text=True, timeout=15)
     except Exception as e:
-        print_formatted(f"Error dumping the PipeWire state: {e}", "error")
+        logger.error(f"Error dumping the PipeWire state: {e}")
         return None
     try:
         for obj in json.loads(result.stdout):
@@ -920,7 +922,7 @@ def _node_id(node_name):
             if props.get("node.name") == node_name and obj.get("type") == "PipeWire:Interface:Node":
                 return obj["id"]
     except ValueError as e:
-        print_formatted(f"Error parsing pw-dump output: {e}", "error")
+        logger.error(f"Error parsing pw-dump output: {e}")
     return None
 
 
@@ -934,7 +936,7 @@ def supported_rates(node_name):
     """
     node_id = _node_id(node_name)
     if node_id is None:
-        print_formatted(f"Node {node_name} not found.", "warning")
+        logger.warning(f"Node {node_name} not found.")
         return None
     try:
         result = subprocess.run(
@@ -942,7 +944,7 @@ def supported_rates(node_name):
             capture_output=True, text=True, timeout=10,
         )
     except Exception as e:
-        print_formatted(f"Error enumerating formats: {e}", "error")
+        logger.error(f"Error enumerating formats: {e}")
         return None
 
     rates = set()
@@ -982,7 +984,7 @@ def highest_common_rate(info):
     for slave in info["slaves"]:
         supported = supported_rates(slave)
         if supported is None:
-            print_formatted(f"Could not query the supported rates of {slave}.", "warning")
+            logger.warning(f"Could not query the supported rates of {slave}.")
             return None
         if not supported:
             continue  # unconstrained: accepts anything
@@ -992,10 +994,9 @@ def highest_common_rate(info):
         return None
     if rates:
         return max(rates)
-    print_formatted(
+    logger.warning(
         "No common sample rate among the slaves; using the most "
-        f"constrained slave's rate ({lowest} Hz).", "warning"
-    )
+        f"constrained slave's rate ({lowest} Hz).")
     return lowest
 
 
@@ -1004,7 +1005,7 @@ def get_default_sink():
     try:
         result = subprocess.run(["pactl", "get-default-sink"], capture_output=True, text=True, timeout=5)
     except Exception as e:
-        print_formatted(f"Error getting the default sink: {e}", "error")
+        logger.error(f"Error getting the default sink: {e}")
         return None
     name = result.stdout.strip()
     if not name or name == "@DEFAULT_SINK@":
@@ -1019,7 +1020,7 @@ def set_default_sink(sink_name):
             ["pactl", "set-default-sink", sink_name], capture_output=True, text=True, timeout=5
         )
     except Exception as e:
-        print_formatted(f"Error setting the default sink: {e}", "error")
+        logger.error(f"Error setting the default sink: {e}")
         return False
     return result.returncode == 0
 
@@ -1037,10 +1038,10 @@ def restore_default_sink(previous, timeout=3.0):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if set_default_sink(previous):
-            print_formatted(f"Default sink restored to {previous}.", "success")
+            logger.info(f"Default sink restored to {previous}.")
             return True
         time.sleep(0.25)
-    print_formatted(f"Could not restore the default sink '{previous}'.", "debug")
+    logger.debug(f"Could not restore the default sink '{previous}'.")
     return False
 
 
@@ -1056,7 +1057,7 @@ def wait_for_sink(sink_name, timeout=8.0):
                 timeout=5,
             )
         except Exception as e:
-            print_formatted(f"Error listing sinks: {e}", "error")
+            logger.error(f"Error listing sinks: {e}")
             return False
         for line in result.stdout.splitlines():
             fields = line.split("\t")
@@ -1080,10 +1081,10 @@ def restart_pipewire():
             timeout=30,
         )
     except Exception as e:
-        print_formatted(f"Failed to restart the PipeWire services: {e}", "error")
+        logger.error(f"Failed to restart the PipeWire services: {e}")
         return False
     if result.returncode != 0:
-        print_formatted(f"Service restart failed: {result.stderr.strip()}", "error")
+        logger.error(f"Service restart failed: {result.stderr.strip()}")
         return False
-    print_formatted("PipeWire services restarted.", "success")
+    logger.info("PipeWire services restarted.")
     return True

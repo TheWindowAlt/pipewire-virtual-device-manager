@@ -3,7 +3,9 @@
 import subprocess
 import traceback
 
-from .logging_utils import print_formatted
+import logging
+
+logger = logging.getLogger("Pactl")
 
 LIST_TIMEOUT = 5
 
@@ -35,14 +37,14 @@ def get_available_sinks():
             # line per poll would flood the output, so only the first
             # failure of a streak is reported
             if _list_failures == 0:
-                print_formatted(f"pactl list sinks error: {result.stderr}", "error")
-                print_formatted("Cannot reach PipeWire; will retry silently.", "warning")
+                logger.error(f"pactl list sinks error: {result.stderr}")
+                logger.warning("Cannot reach PipeWire; will retry silently.")
             _list_failures += 1
             return {}
 
         if not result.stdout.strip():
             if _list_failures == 0:
-                print_formatted("pactl list sinks returned empty output.", "error")
+                logger.error("pactl list sinks returned empty output.")
             _list_failures += 1
             return {}
 
@@ -53,7 +55,7 @@ def get_available_sinks():
 
         for line in result.stdout.splitlines():  # Parses each line and saves the relevant data
             if not isinstance(line, str):
-                print_formatted(f"Line is not a string: {type(line)}", "debug")
+                logger.debug(f"Line is not a string: {type(line)}")
                 continue
 
             if not line.strip():
@@ -96,10 +98,10 @@ def get_available_sinks():
         if current_sink and current_sink.get("name"):
             sinks[current_sink["name"]] = current_sink  # Saves the last entry
 
-        print_formatted(f"Found {len(sinks)} available sinks with descriptions.", "debug")
+        logger.debug(f"Found {len(sinks)} available sinks with descriptions.")
         return sinks
     except Exception as e:
-        print_formatted(f"Error getting sinks: {e}", "error")
+        logger.error(f"Error getting sinks: {e}")
         traceback.print_exc()
         return {}
 

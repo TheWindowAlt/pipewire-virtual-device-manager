@@ -13,7 +13,9 @@ from PyQt6.QtWidgets import (QApplication, QCheckBox, QDialog, QHBoxLayout,
                              QWidget)
 
 from .. import filters, pactl
-from ..logging_utils import print_formatted
+import logging
+
+logger = logging.getLogger("Filter Chain")
 from . import form_path
 
 
@@ -112,7 +114,7 @@ class FilterChainDialog(QDialog):
         if self.slaves_list.count():
             self.slaves_list.setCurrentRow(0)
 
-        print_formatted(f"FilterChainDialog opened for {device_name}.", "debug")
+        logger.debug(f"FilterChainDialog opened for {device_name}.")
 
     # --- helpers -----------------------------------------------------
 
@@ -182,7 +184,7 @@ class FilterChainDialog(QDialog):
         self.nodes_list.addItem(self._node_label(node))
         self.nodes_list.setCurrentRow(self.nodes_list.count() - 1)
         self._mark_slave_row(self.slaves_list.currentRow())
-        print_formatted(f"Added filter node: {self._node_label(node)}", "debug")
+        logger.debug(f"Added filter node: {self._node_label(node)}")
 
     def remove_node(self):
         row = self.nodes_list.currentRow()
@@ -420,7 +422,7 @@ class FilterChainDialog(QDialog):
         process.start(sys.executable,
                       ["-c", code, node["plugin"], json.dumps(initial)])
         self.status_label.setText(f"Native UI: {spec.get('name') or node['plugin']}")
-        print_formatted(f"Opened the native UI for {node['plugin']}", "info")
+        logger.info(f"Opened the native UI for {node['plugin']}")
 
     def _native_ui_output(self):
         data = bytes(self._native_process.readAllStandardOutput()).decode()
@@ -453,9 +455,9 @@ class FilterChainDialog(QDialog):
         del self._native_stderr[:-30]
         for line in lines:
             if "[native ui]" in line or "[ABORT]" in line:
-                print_formatted(f"Native UI: {line}", "warning")
+                logger.warning(f"Native UI: {line}")
             else:
-                print_formatted(f"Native UI stderr: {line}", "debug")
+                logger.debug(f"Native UI stderr: {line}")
 
     def _native_ui_finished(self, exit_code, _status):
         if self.sender() is not self._native_process:
@@ -467,8 +469,8 @@ class FilterChainDialog(QDialog):
             self.status_label.setText("Native UI closed.")
         else:
             self.status_label.setText(f"Native UI exited with code {exit_code}.")
-            print_formatted(
-                f"The native UI helper exited with code {exit_code}.", "error")
+            logger.error(
+                f"The native UI helper exited with code {exit_code}.")
             QMessageBox.warning(
                 self, "Native UI Closed",
                 "The plugin's UI window closed unexpectedly "
@@ -499,10 +501,10 @@ class FilterChainDialog(QDialog):
         for slave, nodes in self.chains.items():
             for i, node in enumerate(nodes):
                 if not filters.node_valid(node):
-                    print_formatted(f"Invalid filter node {i + 1} for {slave}.", "error")
+                    logger.error(f"Invalid filter node {i + 1} for {slave}.")
                     QMessageBox.warning(
                         self, "Invalid Filter",
                         f"Filter {i + 1} on {slave} is not a valid node.")
                     return
-        print_formatted(f"Filter chains accepted for {self.device_name}.", "debug")
+        logger.debug(f"Filter chains accepted for {self.device_name}.")
         super().accept()
