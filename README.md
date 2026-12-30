@@ -26,10 +26,12 @@ debug output.
 sudo ./install.sh
 ```
 
-Installs to `/usr/local` by default (`PVDM_PREFIX` overrides it), creates a
+Installs to `/usr` by default (`PVDM_PREFIX` overrides it) — the same
+layout the distribution package installs — creating a
 `pipewire-virtual-device-manager` command and an application shortcut.
-`DESTDIR` stages the install into a package build root; a `PKGBUILD` is
-included for Arch-style packages.
+`sudo ./install.sh uninstall` removes it again. `DESTDIR` stages the
+install into a package build root; a `PKGBUILD` is included for
+Arch-style packages.
 
 ## How devices are created
 

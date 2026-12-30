@@ -6,17 +6,40 @@
 # symlink in <prefix>/bin and an application shortcut in
 # <prefix>/share/applications.
 #
-# PVDM_PREFIX overrides the installation prefix (defaults to /usr/local).
-# DESTDIR stages the install into a package build root (e.g. makepkg),
-# without running the desktop database update.
+# The default prefix is /usr — identical to what the PKGBUILD package
+# installs, so a manual install and the distribution package produce the
+# exact same tree.
+#
+# PVDM_PREFIX overrides the installation prefix.
+# DESTDIR stages the install into a package build root (used by the PKGBUILD)
+# instead of running the desktop database update.
+#
+# Usage:
+#     sudo ./install.sh              # install (default prefix /usr)
+#     sudo ./install.sh uninstall    # remove it again
 set -e
 
 SRC="$(dirname "$(readlink -f "$0")")"
 DESTDIR="${DESTDIR:-}"
-PREFIX="${PVDM_PREFIX:-/usr/local}"
+PREFIX="${PVDM_PREFIX:-/usr}"
 LIB_DIR="$PREFIX/lib/pipewire-virtual-device-manager"
 BIN_LINK="$PREFIX/bin/pipewire-virtual-device-manager"
 DESKTOP_DIR="$PREFIX/share/applications"
+DESKTOP_FILE="$DESKTOP_DIR/pipewire-virtual-device-manager.desktop"
+
+case "$1" in
+uninstall)
+    rm -f "$DESTDIR$BIN_LINK" "$DESTDIR$DESKTOP_FILE"
+    rm -rf "$DESTDIR$LIB_DIR"
+    if [ -z "$DESTDIR" ]; then
+        command -v update-desktop-database >/dev/null 2>&1 \
+            && update-desktop-database "$DESKTOP_DIR"
+    fi
+    echo "Uninstalled: $DESTDIR$BIN_LINK"
+    echo "Uninstalled: $DESTDIR$DESKTOP_FILE"
+    exit 0
+    ;;
+esac
 
 install -d "$DESTDIR$LIB_DIR" "$DESTDIR$PREFIX/bin" "$DESTDIR$DESKTOP_DIR"
 rm -rf "$DESTDIR$LIB_DIR/pvdm"
@@ -26,7 +49,7 @@ install -m 755 "$SRC/pipewire-virtual-device-manager.py" \
     "$DESTDIR$LIB_DIR/pipewire-virtual-device-manager.py"
 ln -sfn "$LIB_DIR/pipewire-virtual-device-manager.py" "$DESTDIR$BIN_LINK"
 
-cat > "$DESTDIR$DESKTOP_DIR/pipewire-virtual-device-manager.desktop" <<EOF
+cat > "$DESTDIR$DESKTOP_FILE" <<EOF
 [Desktop Entry]
 Type=Application
 Name=PipeWire Virtual Device Manager
@@ -46,4 +69,4 @@ if [ -z "$DESTDIR" ]; then
 fi
 
 echo "Installed: $DESTDIR$BIN_LINK"
-echo "Installed: $DESTDIR$DESKTOP_DIR/pipewire-virtual-device-manager.desktop"
+echo "Installed: $DESTDIR$DESKTOP_FILE"
