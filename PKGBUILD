@@ -5,14 +5,13 @@
 # tree is:
 #     makepkg -si
 #
-# The version is derived from git when available (a vX.Y.Z tag, else
+# The version is derived from git when available (an X.Y.Z tag, else
 # r<commit count>.<short hash>); without git the static pkgver below is
 # kept.
-# For a strictly checksummed release build from a tag archive, use
-# packaging/PKGBUILD-release instead.
+# For a fixed-version release build, use packaging/PKGBUILD-release instead.
 
 pkgname=pipewire-virtual-device-manager
-pkgver=r21.05802e5
+pkgver=r24.c686313
 pkgrel=1
 pkgdesc="A basic PySide6 app for managing virtual PipeWire audio sinks, used to play audio on multiple devices at once."
 arch=('any')
@@ -37,7 +36,7 @@ sha256sums=()
 pkgver() {
     cd "$startdir"
     if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-        # vX.Y.Z tags become 0.6.0, vX.Y.Z-3-gabcd123 becomes 0.6.0.r3.abcd123;
+        # X.Y.Z tags become 0.6.0, X.Y.Z-3-gabcd123 becomes 0.6.0.r3.abcd123;
         # without tags the commit count and short hash are used. The pipe to
         # sed would swallow git's exit status, so the tag check is explicit
         if git describe --tags --long >/dev/null 2>&1; then

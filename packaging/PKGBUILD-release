@@ -1,23 +1,24 @@
 # Release PKGBUILD for PipeWire Virtual Device Manager.
 #
-# Unlike the -git PKGBUILD in the repository root (which builds the latest
-# commit), this one builds a clean, fixed version from the tagged release
-# archive on GitHub. Cut a release like this:
+# Builds a package from the local source tree with a fixed version, unlike
+# the PKGBUILD in the repository root (which derives the version from git).
+# Cut a release like this:
 #
-#   1. Set pkgver= below to the new version (the version lives in the tag
-#      and this file — the app itself carries none)
-#   2. Tag and push:           git tag v$pkgver && git push --tags
-#   3. Fill in the checksum:   updpkgsums
-#   4. Build the package:      makepkg -s
-#   5. Attach the resulting .pkg.tar.zst to the GitHub release
+#   1. Set pkgver= below to the new version and commit
+#   2. Tag and push:           git tag $pkgver && git push --tags
+#   3. Build from the tree at the tag:
+#      git checkout $pkgver   (or extract the tag archive), then
+#      cp packaging/PKGBUILD-release PKGBUILD && makepkg -s
+#      and switch back to main afterwards
+#   4. Attach the resulting .pkg.tar.zst to the GitHub release
 #
-# GitHub provides the source archive for the tag automatically, so only the
-# package file itself is a release artifact.
+# No sources are fetched: build the tree you are in, so make sure it is the
+# tag you mean (no stray working-tree changes).
 
 pkgname=pipewire-virtual-device-manager
 pkgver=0.6.0
 pkgrel=1
-pkgdesc="A basic PyQt6 app for managing virtual PipeWire audio sinks, used to play audio on multiple devices at once."
+pkgdesc="A basic PySide6 app for managing virtual PipeWire audio sinks, used to play audio on multiple devices at once."
 arch=('any')
 url="https://github.com/TheWindowAlt/pipewire-virtual-device-manager"
 license=('MIT')
@@ -33,12 +34,11 @@ optdepends=(
     'lsp-plugins: Linux Studio Plugins filters'
     'calf: Calf Studio Gear filters'
 )
-# GitHub tag archives extract as "<repo>-<version>/" (the v prefix is
-# stripped), which matches the directory package() cds into
-source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('SKIP')  # replace with the output of: updpkgsums
+# The sources are the folder this file sits in; nothing is fetched
+source=()
+sha256sums=()
 
 package() {
-    cd "$srcdir/$pkgname-$pkgver"
+    cd "$startdir"
     PVDM_PREFIX=/usr DESTDIR="$pkgdir" sh install.sh
 }
