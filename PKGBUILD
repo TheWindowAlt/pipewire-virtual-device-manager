@@ -19,7 +19,7 @@ url="https://github.com/TheWindowAlt/pipewire-virtual-device-manager"
 license=('MIT')
 depends=(
     'python'
-    'python-pyside6'
+    'pyside6'
     'pipewire'
     'wireplumber'
     'libpulse'
