@@ -54,6 +54,13 @@ mkdir build && cp PKGBUILD build/ && cd build
 makepkg -si
 ```
 
+For tagged releases there is a release PKGBUILD in
+`packaging/PKGBUILD-release` — it builds the fixed version from the
+tagged GitHub archive instead of git HEAD (`updpkgsums` fills in its
+checksum once the tag exists): `makepkg -s` then produces an installable
+`pipewire-virtual-device-manager-<version>-1-any.pkg.tar.zst` for the
+release.
+
 The `PKGBUILD` always fetches from git; to package a tarball instead, point
 its `source=()` at the tarball file. Generating one:
 

@@ -1,0 +1,43 @@
+# Release PKGBUILD for PipeWire Virtual Device Manager.
+#
+# Unlike the -git PKGBUILD in the repository root (which builds the latest
+# commit), this one builds a clean, fixed version from the tagged release
+# archive on GitHub. Cut a release like this:
+#
+#   1. Bump pvdm/version.py (drop "-Source", set isRelease = True) and commit
+#   2. Tag and push:           git tag v$pkgver && git push --tags
+#   3. Fill in the checksum:   updpkgsums
+#   4. Build the package:      makepkg -s
+#   5. Attach the resulting .pkg.tar.zst to the GitHub release
+#
+# GitHub provides the source archive for the tag automatically, so only the
+# package file itself is a release artifact.
+
+pkgname=pipewire-virtual-device-manager
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="A basic PyQt6 app for managing virtual PipeWire audio sinks, used to play audio on multiple devices at once."
+arch=('any')
+url="https://github.com/TheWindowAlt/pipewire-virtual-device-manager"
+license=('MIT')
+depends=(
+    'python'
+    'python-pyqt6'
+    'pipewire'
+    'wireplumber'
+    'libpulse'
+)
+optdepends=(
+    'lilv: LV2 filter plugin listing and native UIs, needed for LV2 filter support'
+    'lsp-plugins: Linux Studio Plugins filters'
+    'calf: Calf Studio Gear filters'
+)
+# GitHub tag archives extract as "<repo>-<version>/" (the v prefix is
+# stripped), which matches the directory package() cds into
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')  # replace with the output of: updpkgsums
+
+package() {
+    cd "$srcdir/$pkgname-$pkgver"
+    PVDM_PREFIX=/usr DESTDIR="$pkgdir" sh install.sh
+}
